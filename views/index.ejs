@@ -70,25 +70,21 @@
 
         <div class="stat-card">
             <p class="stat-number">
-                <%= typeof books !== 'undefined' ? books.length : 0 %>
+                <%= typeof total !== 'undefined' ? total : 0 %>
             </p>
             <p class="stat-label">Books in collection</p>
         </div>
 
         <div class="stat-card">
             <p class="stat-number">
-                <%= typeof books !== 'undefined'
-                    ? books.filter(book => book.status === 'Read').length
-                    : 0 %>
+                <%= typeof completed !== 'undefined' ? completed : 0 %>
             </p>
             <p class="stat-label">Books completed</p>
         </div>
 
         <div class="stat-card">
             <p class="stat-number">
-                <%= typeof books !== 'undefined' && books.length
-                    ? (books.reduce((sum, book) => sum + Number(book.rating || 0), 0) / books.length).toFixed(1)
-                    : '0.0' %>
+                <%= typeof avgRating !== 'undefined' ? avgRating : '0.0' %>
             </p>
             <p class="stat-label">Average rating</p>
         </div>
@@ -181,6 +177,30 @@
         </form>
 
     </section>
+
+
+
+    <div class="search-container">
+        <form action="/" method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="search"
+                placeholder="Search by book title or author..."
+                value="<%= search || '' %>"
+            >
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+            <% if (search) { %>
+                <a href="/" class="clear-search">Clear</a>
+            <% } %>
+
+        </form>
+    </div>
+
 
 
     <!-- BOOK COLLECTION -->
@@ -314,14 +334,20 @@
 
             <% } else { %>
 
-                <div class="empty-state">
-                    <div class="empty-icon">📚</div>
-                    <h3>Your bookshelf is waiting!</h3>
-                    <p>You haven't added any books yet. Start building your collection.</p>
-                    <a href="#add-book" class="primary-button">
-                        Add your first book
-                    </a>
-                </div>
+                <% if (search) { %>
+                    <h3>No matching books found!</h3>
+                    <p>Try searching with another title or author.</p>
+                <% } else { %>
+                    <div class="empty-state">
+                        <div class="empty-icon">📚</div>
+                        <h3>Your bookshelf is waiting!</h3>
+                        <p>You haven't added any books yet. Start building your collection.</p>
+                            <a href="#add-book" class="primary-button">
+                                Add your first book
+                            </a>
+                    </div>
+                <% } %>
+                
 
             <% } %>
 

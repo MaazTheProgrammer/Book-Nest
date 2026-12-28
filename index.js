@@ -30,13 +30,58 @@ async function userBooks() {
     } catch (err) {
         console.log(err);
     }
-}
+};
+
+async function statistics() {
+    try {
+        const total = await db.query("SELECT COUNT(*) FROM books");
+        const totalReads = await db.query("SELECT COUNT(*) FILTER (WHERE status = 'Read') FROM books;");
+        const avgRating = await db.query("SELECT ROUND(AVG(rating), 1)FROM books;");
+
+        return {total: total.rows[0].count , totalReads: totalReads.rows[0].count, avgRating: avgRating.rows[0].round};
+    } catch (err) {
+        console.log(err);
+    }
+};
 
 
 
 app.get("/", async(req, res) => {
-    const books = await userBooks();
-    res.render("index.ejs", { books : books});
+
+    try {
+        const {total, totalReads, avgRating} = await statistics();
+        const books = await userBooks();
+        console.log(req.query.search);
+        const userSearch = req.query.search;
+        const search = req.query.search || "";
+        if(userSearch){
+            const searchResult = await db.query(`
+                SELECT *
+                FROM books 
+                WHERE title ILIKE $1 OR author ILIKE $1
+                ;`,[`%${userSearch}%`]);
+            res.render("index.ejs", {
+                books : searchResult.rows,
+                search: search,
+                total: total,
+                completed: totalReads,
+                avgRating: avgRating
+            });
+        }else{
+            res.render("index.ejs", {
+                books: books,
+                search: search,
+                total: total,
+                completed: totalReads,
+                avgRating: avgRating
+            });
+        } 
+
+    } catch (err) {
+        console.log(err);
+    }
+
+
 });
 
 
