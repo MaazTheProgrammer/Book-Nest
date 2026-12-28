@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BookNest | My Reading Journal</title>
+
+    <link rel="stylesheet" href="/styles/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar">
+        <a href="/" class="logo">Book<span>Nest.</span></a>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#collection">My Collection</a>
+            <a href="#add-book">Add a Book</a>
+        </div>
+
+        <a href="#add-book" class="nav-button">+ Add Book</a>
+    </nav>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+            <p class="eyebrow">YOUR PERSONAL READING SPACE</p>
+
+            <h1>Every book has a story.<br>
+                <span>What's yours?</span>
+            </h1>
+
+            <p class="hero-description">
+                Keep track of the books you've read, save your
+                thoughts, and build your own little library.
+            </p>
+
+            <a href="#add-book" class="primary-button">
+                Add your first book →
+            </a>
+        </div>
+
+        <div class="hero-decoration">
+            <div class="book-stack">
+                <div class="book book-one">
+                    <span>THE ART OF READING</span>
+                </div>
+                <div class="book book-two">
+                    <span>YOUR NEXT CHAPTER</span>
+                </div>
+                <div class="book book-three">
+                    <span>STORIES & THOUGHTS</span>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+    <section class="stats-section">
+
+        <div class="stat-card">
+            <p class="stat-number">
+                <%= typeof books !== 'undefined' ? books.length : 0 %>
+            </p>
+            <p class="stat-label">Books in collection</p>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-number">
+                <%= typeof books !== 'undefined'
+                    ? books.filter(book => book.status === 'Read').length
+                    : 0 %>
+            </p>
+            <p class="stat-label">Books completed</p>
+        </div>
+
+        <div class="stat-card">
+            <p class="stat-number">
+                <%= typeof books !== 'undefined' && books.length
+                    ? (books.reduce((sum, book) => sum + Number(book.rating || 0), 0) / books.length).toFixed(1)
+                    : '0.0' %>
+            </p>
+            <p class="stat-label">Average rating</p>
+        </div>
+
+    </section>
+
+
+    <!-- ADD BOOK SECTION -->
+    <section class="add-section" id="add-book">
+
+        <div class="section-heading">
+            <p class="eyebrow">GROW YOUR LIBRARY</p>
+            <h2>Add a new book</h2>
+            <p>Finished reading something amazing? Save it here.</p>
+        </div>
+
+        <form action="/books" method="POST" class="book-form">
+
+            <div class="form-group">
+                <label for="title">Book title</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="e.g. Atomic Habits"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="author">Author</label>
+                <input
+                    type="text"
+                    id="author"
+                    name="author"
+                    placeholder="e.g. James Clear"
+                    required
+                >
+            </div>
+                <div class="form-group">
+                <label for="isbn">Book ISBN</label>
+                <input
+                    type="text"
+                    id="isbn"
+                    name="isbn"
+                    placeholder="Enter book ISBN"
+                >
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label for="rating">Your rating</label>
+                    <select name="rating" id="rating" required>
+                        <option value="">Select rating</option>
+                        <option value="5">★★★★★ - Excellent</option>
+                        <option value="4">★★★★ - Great</option>
+                        <option value="3">★★★ - Good</option>
+                        <option value="2">★★ - Average</option>
+                        <option value="1">★ - Poor</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Reading status</label>
+                    <select name="status" id="status" required>
+                        <option value="Read">Completed</option>
+                        <option value="Reading">Currently reading</option>
+                        <option value="Want to Read">Want to read</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label for="review">Your review</label>
+                <textarea
+                    name="review"
+                    id="review"
+                    rows="5"
+                    placeholder="What did you think about this book? Share your thoughts..."
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" class="submit-button">
+                Save to my collection →
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- BOOK COLLECTION -->
+    <section class="collection-section" id="collection">
+
+        <div class="collection-heading">
+            <div>
+                <p class="eyebrow">YOUR READING JOURNEY</p>
+                <h2>My Collection</h2>
+            </div>
+
+            <span class="collection-count">
+                <%= typeof books !== 'undefined' ? books.length : 0 %> Books
+            </span>
+        </div>
+
+
+        <div class="book-grid">
+
+            <% if (typeof books !== 'undefined' && books.length > 0) { %>
+
+                <% books.forEach(book => { %>
+
+                    <article class="book-card">
+
+                        <div class="book-cover">
+                            <% if (book.coverurl) { %>
+
+                                <img
+                                src="<%= book.coverurl %>"
+                                alt="<%= book.title %> cover"
+                                class="book-image"
+                                loading="lazy"
+                                >
+                            <% } else { %>
+                                <div class="no-cover">
+                                No cover available
+                                </div>
+                        <%  } %>
+                        </div>
+
+                        <div class="book-details">
+
+                            <div class="book-meta">
+                                <span class="status">
+                                    <%= book.status || 'Read' %>
+                                </span>
+
+                                <span class="rating">
+                                    <%= '★'.repeat(Number(book.rating || 0)) %>
+                                    <%= '☆'.repeat(5 - Number(book.rating || 0)) %>
+                                </span>
+                            </div>
+
+                            <h3><%= book.title %></h3>
+                            <p class="author">by <%= book.author %></p>
+
+                            <p class="review">
+                                <%= book.review %>
+                            </p>
+
+                        </div>
+
+                        <div class="book-actions">
+
+                            <!-- Edit Review Button -->
+                            <button
+                                type="button"
+                                class="edit-btn"
+                                onclick="toggleEditForm('<%= book.id %>')">
+                                Edit Review
+                            </button>
+
+                            <!-- Delete Book Form -->
+                            <form
+                                action="/books/<%= book.id %>/delete"
+                                method="POST"
+                                onsubmit="return confirm('Are you sure you want to delete this book?')">
+
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                        <!-- Edit Review Form -->
+                        <div class="edit-form" id="edit-form-<%= book.id %>" hidden>
+
+                            <form action="/books/<%= book.id %>/edit" method="POST">
+
+                                <label>Rating</label>
+                                <select name="rating" required>
+                                    <option value="1" <%= book.rating == 1 ? "selected" : "" %>>1 Star</option>
+                                    <option value="2" <%= book.rating == 2 ? "selected" : "" %>>2 Stars</option>
+                                    <option value="3" <%= book.rating == 3 ? "selected" : "" %>>3 Stars</option>
+                                    <option value="4" <%= book.rating == 4 ? "selected" : "" %>>4 Stars</option>
+                                    <option value="5" <%= book.rating == 5 ? "selected" : "" %>>5 Stars</option>
+                                </select>
+
+                                <label>Reading Status</label>
+                                <select name="status" required>
+                                    <option value="Read" <%= book.status == "Read" ? "selected" : "" %>>Read</option>
+                                    <option value="Currently Reading" <%= book.status == "Currently Reading" ? "selected" : "" %>>Currently Reading</option>
+                                    <option value="Want to Read" <%= book.status == "Want to Read" ? "selected" : "" %>>Want to Read</option>
+                                </select>
+
+                                <label>Your Review</label>
+                                <textarea name="review" rows="4"><%= book.review || "" %></textarea>
+
+                                <div class="edit-form-actions">
+                                    <button type="submit" class="save-btn">Save Changes</button>
+
+                                    <button
+                                        type="button"
+                                        class="cancel-btn"
+                                        onclick="toggleEditForm('<%= book.id %>')">
+                                        Cancel
+                                    </button>
+                                </div>
+
+                            </form>
+
+                        </div>
+
+
+                    </article>
+
+                <% }) %>
+
+            <% } else { %>
+
+                <div class="empty-state">
+                    <div class="empty-icon">📚</div>
+                    <h3>Your bookshelf is waiting!</h3>
+                    <p>You haven't added any books yet. Start building your collection.</p>
+                    <a href="#add-book" class="primary-button">
+                        Add your first book
+                    </a>
+                </div>
+
+            <% } %>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <a href="/" class="logo">Book<span>Nest.</span></a>
+        <p>Made for the love of books and stories.</p>
+        <p>
+            Book covers provided by
+            <a href="https://openlibrary.org/"
+           target="_blank"
+           rel="noopener noreferrer">
+            Open Library
+            </a>
+        </p>
+        <p class="copyright">© 2026 BookNest. Your personal reading journal.</p>
+    </footer>
+
+
+    <% function toggleEditForm(bookId) {
+    const form = document.getElementById(`edit-form-${bookId}`);
+
+    form.hidden = !form.hidden;
+    } %>
+
+
+</body>
+</html>
