@@ -25,7 +25,7 @@ let books = [];
 
 async function userBooks() {
     try {
-        const result = await db.query("SELECT * FROM books");
+        const result = await db.query("SELECT * FROM books ORDER BY id ASC");
         return result.rows;
     } catch (err) {
         console.log(err);
@@ -37,9 +37,7 @@ async function userBooks() {
 app.get("/", async(req, res) => {
     const books = await userBooks();
     res.render("index.ejs", { books : books});
-    console.log("***********************************");
-    console.log(books);
-})
+});
 
 
 
@@ -59,6 +57,37 @@ app.post('/books', async (req, res) => {
     
 });
 
+app.post("/books/:id/edit", async (req, res) => {
+    try {
+        const id = req.params.id;
+        const {rating, status, review} = req.body;
+        await db.query(`
+            UPDATE books
+            SET 
+            rating = $1,
+            status = $2,
+            review = $3
+            WHERE
+            id = $4;
+            `,
+            [rating, status, review, id]);
+        console.log(id, rating, status, review);
+        res.redirect("/");
+    } catch (err) {
+        console.log(err);
+    }
+});
+
+app.post("/books/:id/delete", async (req, res) => {
+    try {
+        const id = req.params.id;
+        await db.query(`DELETE FROM books WHERE id = $1`, [id]);
+        console.log(`The book with id: ${id} has been deleted`);
+        res.redirect("/");
+    } catch (err) {
+        console.log(err);
+    }
+})
 
 
 app.listen(port, () => {

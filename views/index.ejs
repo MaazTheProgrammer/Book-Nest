@@ -345,13 +345,13 @@
         <p class="copyright">© 2026 BookNest. Your personal reading journal.</p>
     </footer>
 
+<script>
+    function toggleEditForm(bookId) {
+        const form = document.getElementById(`edit-form-${bookId}`);
 
-    <% function toggleEditForm(bookId) {
-    const form = document.getElementById(`edit-form-${bookId}`);
-
-    form.hidden = !form.hidden;
-    } %>
-
+        form.hidden = !form.hidden;
+    }
+</script>
 
 </body>
 </html>
