@@ -751,3 +751,69 @@ select {
         flex-wrap: wrap;
     }
 }
+
+.discover-container {
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.discover-container h1 {
+    margin-bottom: 10px;
+}
+
+.discover-container p {
+    margin-bottom: 25px;
+}
+
+.discover-form {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.discover-form input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.discover-form button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .discover-form {
+        flex-direction: column;
+    }
+}
+.add-to-collection-form {
+    margin-top: 15px;
+}
+
+.add-collection-btn {
+    width: 100%;
+    padding: 12px 18px;
+    background-color: #355e3b;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.add-collection-btn:hover {
+    background-color: #26452b;
+    transform: translateY(-2px);
+}
+
+.add-collection-btn:active {
+    transform: translateY(0);
+}

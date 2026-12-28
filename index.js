@@ -1,7 +1,7 @@
 import express from "express";
-import bodyParser from "body-parser";
 import pg from "pg";
 import dotenv from "dotenv";
+import axios from "axios";
 
 const app = express();
 const port = 3000;
@@ -20,8 +20,6 @@ db.connect();
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 
-
-let books = [];
 
 async function userBooks() {
     try {
@@ -132,9 +130,46 @@ app.post("/books/:id/delete", async (req, res) => {
     } catch (err) {
         console.log(err);
     }
-})
+});
+
+app.get("/discover", async (req, res) => {
+    try {
+        const search = req.query.search || "";
+
+        let books = [];
+
+        if (search) {
+            // We'll fetch books from Open Library here.
+            const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(search)}&fields=title,author_name,first_publish_year,isbn,cover_i&limit=12`;
+            const response = await axios.get(url);
+            books = response.data.docs;
+            console.log(books);
+        }
+        res.render("discover.ejs", {
+            books: books,
+            search: search
+        });
+
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).send("Something went wrong while searching for books.");
+    }
+});
+
+app.post("/discover/add", async (req, res) => {
+    const {title, author, isbn, cover_i} = req.body;
+    console.log(title, author, isbn, cover_i);
+    await db.query(`
+            INSERT INTO books(title, author, isbn, status, coverurl)
+            VALUES($1, $2, $3, 'Want to Read', $4)
+            `,
+            [title, author, isbn, isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg` : null]
+        );
+    res.redirect("/");
+});
 
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
-})
+});

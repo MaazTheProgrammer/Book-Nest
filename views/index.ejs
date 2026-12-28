@@ -14,19 +14,7 @@
 
 <body>
 
-    <!-- NAVIGATION BAR -->
-    <nav class="navbar">
-        <a href="/" class="logo">Book<span>Nest.</span></a>
-
-        <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#collection">My Collection</a>
-            <a href="#add-book">Add a Book</a>
-        </div>
-
-        <a href="#add-book" class="nav-button">+ Add Book</a>
-    </nav>
-
+    <%- include("partials/navbar.ejs") %>
 
     <!-- HERO SECTION -->
     <section class="hero" id="home">
@@ -283,7 +271,6 @@
                                 <button type="submit" class="delete-btn">
                                     Delete
                                 </button>
-
                             </form>
 
                         </div>
@@ -355,21 +342,7 @@
 
     </section>
 
-
-    <!-- FOOTER -->
-    <footer class="footer">
-        <a href="/" class="logo">Book<span>Nest.</span></a>
-        <p>Made for the love of books and stories.</p>
-        <p>
-            Book covers provided by
-            <a href="https://openlibrary.org/"
-           target="_blank"
-           rel="noopener noreferrer">
-            Open Library
-            </a>
-        </p>
-        <p class="copyright">© 2026 BookNest. Your personal reading journal.</p>
-    </footer>
+    <%- include("partials/footer.ejs") %>
 
 <script>
     function toggleEditForm(bookId) {
