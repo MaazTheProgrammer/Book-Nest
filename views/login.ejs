@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"> 
+<head>     
+    <meta charset="UTF-8">     
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">     
+    <title>Login | BookNest</title>     <link rel="stylesheet" href="/styles/main.css"> 
+</head> 
+<body>     
+    <%- include("partials/navbar.ejs") %>
+
+    <main class="login-container">
+        <h1>Welcome to BookNest</h1>
+        <p>Sign in to access your personal reading collection.</p>
+
+        <a href="/auth/google" class="google-login-btn">
+            Continue with Google
+        </a>
+    </main>
+
+    <%- include("partials/footer.ejs") %>
+
+</body>
+</html>

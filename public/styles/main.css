@@ -31,59 +31,131 @@ select {
 
 /* NAVIGATION */
 
+/* =========================
+   NAVBAR
+========================= */
+
 .navbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 22px 8%;
-    background-color: #faf9f6;
-    border-bottom: 1px solid #eae8e1;
+    padding: 18px 6%;
+    background: #fffdf8;
+    border-bottom: 1px solid #eae5dc;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    gap: 25px;
 }
 
+/* LOGO */
+
 .logo {
-    font-family: 'Playfair Display', serif;
+    text-decoration: none;
+    color: #315c46;
     font-size: 27px;
-    font-weight: 700;
-    color: #263c32;
+    font-weight: 750;
+    letter-spacing: -1.2px;
+    white-space: nowrap;
 }
 
 .logo span {
-    color: #c18b55;
+    color: #b58b55;
 }
 
-.nav-links {
+/* NAVIGATION LINKS */
+
+.navbar-links {
     display: flex;
-    gap: 35px;
+    align-items: center;
+    gap: 25px;
 }
 
-.nav-links a {
+.navbar-links a {
+    text-decoration: none;
+    color: #55594f;
     font-size: 14px;
-    color: #64645e;
-    transition: 0.3s;
+    font-weight: 500;
+    transition: color 0.2s ease;
+    white-space: nowrap;
 }
 
-.nav-links a:hover {
-    color: #b27d48;
+.navbar-links a:hover {
+    color: #315c46;
 }
 
-.nav-button,
-.primary-button {
-    background-color: #263c32;
+/* ACCOUNT SECTION */
+
+.navbar-account {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    white-space: nowrap;
+}
+
+.navbar-user {
+    color: #55594f;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.navbar-account form {
+    margin: 0;
+}
+
+/* LOGOUT BUTTON */
+
+.logout-btn,
+.login-nav-btn {
+    border: none;
+    border-radius: 22px;
+    padding: 10px 20px;
+    background: #315c46;
     color: white;
-    padding: 13px 22px;
-    border-radius: 6px;
-    font-size: 14px;
-    display: inline-block;
-    transition: 0.3s;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
 }
 
-.nav-button:hover,
-.primary-button:hover,
-.submit-button:hover {
-    background-color: #3d5a49;
-    transform: translateY(-2px);
+.logout-btn:hover,
+.login-nav-btn:hover {
+    background: #244633;
 }
 
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+    .navbar {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .navbar-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .navbar-links {
+        gap: 15px;
+    }
+
+    .navbar-links a {
+        font-size: 13px;
+    }
+
+    .navbar-account {
+        justify-content: center;
+    }
+}
 
 /* HERO SECTION */
 
@@ -835,4 +907,67 @@ select {
     background-color: #e6f4ea;
     color: #276738;
     border: 1px solid #b7dfc1;
+}
+
+/* =========================
+   LOGIN PAGE
+========================= */
+
+.login-container {
+    min-height: 75vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    text-align: center;
+    background-color: #faf8f2;
+}
+
+.login-container h1 {
+    color: #315c46;
+    font-size: 38px;
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+}
+
+.login-container p {
+    color: #77796f;
+    font-size: 16px;
+    max-width: 380px;
+    line-height: 1.7;
+    margin-bottom: 32px;
+}
+
+.google-login-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    background-color: white;
+    color: #333;
+    text-decoration: none;
+    padding: 14px 28px;
+    border: 1px solid #deded8;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.google-login-btn:hover {
+    border-color: #315c46;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+    .login-container h1 {
+        font-size: 30px;
+    }
+
+    .login-container p {
+        font-size: 14px;
+    }
 }

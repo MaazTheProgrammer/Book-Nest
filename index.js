@@ -2,6 +2,10 @@ import express from "express";
 import pg from "pg";
 import dotenv from "dotenv";
 import axios from "axios";
+import passport from "passport";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+import session from "express-session";
+import pgSession from "connect-pg-simple";
 
 const app = express();
 const port = 3000;
@@ -17,26 +21,68 @@ const db = new pg.Client({
 
 db.connect();
 
+const PgSession = pgSession(session);
+
+const sessionPool = new pg.Pool({
+    user: process.env.DB_USER,
+    host: process.env.DB_HOST,
+    database: process.env.DB_NAME,
+    password: process.env.DB_PASSWORD,
+    port: process.env.DB_PORT,
+});
+
+app.use(session({
+    store: new PgSession({
+        pool: sessionPool,
+        createTableIfMissing: true
+    }),
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        maxAge: 1000 * 60 * 60 * 24
+    }
+}));
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+app.use((req, res, next) => {
+    res.locals.currentUser = req.user;
+    next();
+});
+
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 
+function ensureAuthenticated(req, res, next) {
+    if (req.isAuthenticated()) {
+        return next();
+    }
 
-async function userBooks() {
+    res.redirect("/login");
+}
+
+
+async function userBooks(userId) {
     try {
-        const result = await db.query("SELECT * FROM books ORDER BY id ASC");
+        const result = await db.query("SELECT * FROM books WHERE userid = $1 ORDER BY id ASC", [userId]);
         return result.rows;
     } catch (err) {
         console.log(err);
     }
 };
 
-async function statistics() {
+async function statistics(userId) {
     try {
-        const total = await db.query("SELECT COUNT(*) FROM books");
-        const totalReads = await db.query("SELECT COUNT(*) FILTER (WHERE status = 'Read') FROM books;");
-        const avgRating = await db.query("SELECT ROUND(AVG(rating), 1)FROM books;");
+        const total = await db.query("SELECT COUNT(*) FROM books WHERE userid = $1", [userId]);
+        const totalReads = await db.query("SELECT COUNT(*) FILTER (WHERE status = 'Read') FROM books WHERE userid = $1", [userId]);
+        const avgRating = await db.query("SELECT ROUND(AVG(rating), 1)FROM books WHERE userid = $1", [userId]);
 
-        return {total: total.rows[0].count , totalReads: totalReads.rows[0].count, avgRating: avgRating.rows[0].round};
+        return {total: total.rows[0].count , totalReads: totalReads.rows[0].count, avgRating: avgRating.rows[0].round ?? 0};
     } catch (err) {
         console.log(err);
     }
@@ -54,20 +100,19 @@ function shuffleBooks(books) {
 }
 
 
-app.get("/", async(req, res) => {
+app.get("/", ensureAuthenticated, async(req, res) => {
 
     try {
-        const {total, totalReads, avgRating} = await statistics();
-        const books = await userBooks();
-        console.log(req.query.search);
+        const {total, totalReads, avgRating} = await statistics(req.user.id);
+        const books = await userBooks(req.user.id);
         const userSearch = req.query.search;
         const search = req.query.search || "";
         if(userSearch){
             const searchResult = await db.query(`
                 SELECT *
                 FROM books 
-                WHERE title ILIKE $1 OR author ILIKE $1
-                ;`,[`%${userSearch}%`]);
+                WHERE userid = $2 AND (title ILIKE $1 OR author ILIKE $1)
+                ;`,[`%${userSearch}%`, req.user.id]);
             res.render("index.ejs", {
                 books : searchResult.rows,
                 search: search,
@@ -93,16 +138,55 @@ app.get("/", async(req, res) => {
 
 });
 
+app.get("/login", (req, res) => {
+    res.render("login.ejs");
+});
+
+app.get(
+    "/auth/google",
+    passport.authenticate("google", {
+        scope: ["profile", "email"]
+    })
+);
+
+app.get(
+    "/auth/google/callback",
+    passport.authenticate("google", {
+        failureRedirect: "/login"
+    }),
+    (req, res) => {
+        res.redirect("/");
+    }
+);
+
+app.post("/logout", ensureAuthenticated, (req, res, next) => {
+    req.logout((err) => {
+        if(err){
+            return next(err);
+        }
+
+        req.session.destroy((err) => {
+            if(err){
+                return next(err);
+            }
+            res.clearCookie("connect.sid");
+            res.redirect("/login");
+        });
+    });
+});
 
 
-app.post('/books', async (req, res) => {
+
+
+
+app.post('/books', ensureAuthenticated, async (req, res) => {
     try {
         const { title, author, isbn, rating, status, review, coverurl } = req.body;
         await db.query(`
-            INSERT INTO books(title, author, isbn, rating, status, review, coverurl)
-            VALUES($1, $2, $3, $4, $5, $6, $7)
+            INSERT INTO books(title, author, isbn, rating, status, review, coverurl, userid)
+            VALUES($1, $2, $3, $4, $5, $6, $7, $8)
             `,
-            [title, author, isbn, rating, status, review, isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg` : null]
+            [title, author, isbn, rating, status, review, isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg` : null, req.user.id]
         );
         res.redirect('/');
     } catch (err) {
@@ -115,7 +199,7 @@ app.post('/books', async (req, res) => {
     
 });
 
-app.post("/books/:id/edit", async (req, res) => {
+app.post("/books/:id/edit", ensureAuthenticated, async (req, res) => {
     try {
         const id = req.params.id;
         const {rating, status, review} = req.body;
@@ -125,21 +209,20 @@ app.post("/books/:id/edit", async (req, res) => {
             rating = $1,
             status = $2,
             review = $3
-            WHERE
-            id = $4;
+            WHERE userid = $4
+            AND id = $5;
             `,
-            [rating, status, review, id]);
-        console.log(id, rating, status, review);
+            [rating, status, review, req.user.id, id]);
         res.redirect("/");
     } catch (err) {
         console.log(err);
     }
 });
 
-app.post("/books/:id/delete", async (req, res) => {
+app.post("/books/:id/delete", ensureAuthenticated, async (req, res) => {
     try {
         const id = req.params.id;
-        await db.query(`DELETE FROM books WHERE id = $1`, [id]);
+        await db.query(`DELETE FROM books WHERE userid = $1 AND id = $2`, [req.user.id, id]);
         console.log(`The book with id: ${id} has been deleted`);
         res.redirect("/");
     } catch (err) {
@@ -180,12 +263,12 @@ app.get("/discover", async (req, res) => {
             });
 
             books = shuffleBooks(books);
-            res.render("discover.ejs", {
+        }
+        res.render("discover.ejs", {
             books: books,
             search: search,
             message: req.query.message,
             });
-        }
 
     } catch (err) {
         console.log(err);
@@ -193,23 +276,20 @@ app.get("/discover", async (req, res) => {
     }
 });
 
-app.post("/discover/add", async (req, res) => {
+app.post("/discover/add", ensureAuthenticated, async (req, res) => {
     try {
         const {title, author, isbn, cover_i} = req.body;
-        console.log(title, author, isbn, cover_i);
         const coverurl = cover_i
             ? `https://covers.openlibrary.org/b/id/${encodeURIComponent(cover_i)}-M.jpg`
             : isbn
                 ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg`
                 : null;
         await db.query(`
-                INSERT INTO books(title, author, isbn, status, coverurl)
-                VALUES($1, $2, $3, 'Want to Read', $4)
+                INSERT INTO books(title, author, isbn, status, coverurl, userid)
+                VALUES($1, $2, $3, 'Want to Read', $4, $5)
                 `,
-                [title, author, isbn, coverurl]
+                [title, author, isbn, coverurl, req.user.id]
             );
-            console.log("Received cover ID:", req.body.cover_i);
-            console.log("Received ISBN:", req.body.isbn);
         res.redirect("/?message=added");
     } catch (err) {
         if (err.code === "23505") {
@@ -219,6 +299,59 @@ app.post("/discover/add", async (req, res) => {
         res.status(500).send("Something went wrong while adding the book.");
     }
     
+});
+
+passport.use(
+    new GoogleStrategy(
+        {
+            clientID: process.env.GOOGLE_CLIENT_ID,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            callbackURL: "http://localhost:3000/auth/google/callback"
+        },
+        async(accessToken, refreshToken, profile, cb) => {
+            try {
+                const googleId = profile.id;
+                const username = profile.displayName;
+                const email = profile.emails?.[0]?.value || null;
+
+                const result = await db.query(
+                   `INSERT INTO users (email, username, login_method, googleid)
+                    VALUES ($1, $2, $3, $4)
+                    ON CONFLICT (googleid)
+                    DO UPDATE SET
+                        username = EXCLUDED.username,
+                        email = EXCLUDED.email
+                    RETURNING id, username, email, googleid`,
+                    [email, username, "Google", googleId]
+                );
+                return cb(null, result.rows[0]);
+            } catch (err) {
+                return cb(err, null);
+            }
+        }
+    )
+);
+
+passport.serializeUser((user, cb) => {
+    cb(null, user.id);
+});
+
+passport.deserializeUser(async (id, cb) =>{
+    try {
+            const result = await db.query(
+                "SELECT id ,username, email FROM users WHERE id = $1",
+            [id]
+        );
+
+        if(result.rows.length === 0){
+            return cb(null, fasle);
+        }
+
+        cb(null, result.rows[0]);
+        
+    } catch (err) {
+        cb(err, null);
+    }
 });
 
 
