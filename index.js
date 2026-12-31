@@ -41,7 +41,17 @@ async function statistics() {
         console.log(err);
     }
 };
+function shuffleBooks(books) {
+    const shuffled = [...books];
 
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+}
 
 
 app.get("/", async(req, res) => {
@@ -71,7 +81,8 @@ app.get("/", async(req, res) => {
                 search: search,
                 total: total,
                 completed: totalReads,
-                avgRating: avgRating
+                avgRating: avgRating,
+                message: req.query.message
             });
         } 
 
@@ -95,7 +106,11 @@ app.post('/books', async (req, res) => {
         );
         res.redirect('/');
     } catch (err) {
+        if (err.code === "23505") {
+            return res.redirect("/?message=duplicate");
+        }
         console.log(err);
+        res.status(500).send("Book Already Exists in your Collection!");
     }
     
 });
@@ -143,13 +158,34 @@ app.get("/discover", async (req, res) => {
             const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(search)}&fields=title,author_name,first_publish_year,isbn,cover_i&limit=12`;
             const response = await axios.get(url);
             books = response.data.docs;
-            console.log(books);
-        }
-        res.render("discover.ejs", {
-            books: books,
-            search: search
-        });
+        }else{
+            const authors = [
+                "Morgan",
+                "Charles Dickens",
+                "Agatha Christie",
+                "Antoine de Saint-Exupéry"
+            ];
 
+            const responses = await Promise.all(
+                authors.map(author => {
+                const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(author)}&fields=title,author_name,first_publish_year,isbn,cover_i&limit=10`;
+
+                return axios.get(url);
+                })
+            );
+
+            responses.forEach(response => {
+                const randomBooks = shuffleBooks(response.data.docs).slice(0, 3);
+                books.push(...randomBooks);
+            });
+
+            books = shuffleBooks(books);
+            res.render("discover.ejs", {
+            books: books,
+            search: search,
+            message: req.query.message,
+            });
+        }
 
     } catch (err) {
         console.log(err);
@@ -158,15 +194,31 @@ app.get("/discover", async (req, res) => {
 });
 
 app.post("/discover/add", async (req, res) => {
-    const {title, author, isbn, cover_i} = req.body;
-    console.log(title, author, isbn, cover_i);
-    await db.query(`
-            INSERT INTO books(title, author, isbn, status, coverurl)
-            VALUES($1, $2, $3, 'Want to Read', $4)
-            `,
-            [title, author, isbn, isbn ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg` : null]
-        );
-    res.redirect("/");
+    try {
+        const {title, author, isbn, cover_i} = req.body;
+        console.log(title, author, isbn, cover_i);
+        const coverurl = cover_i
+            ? `https://covers.openlibrary.org/b/id/${encodeURIComponent(cover_i)}-M.jpg`
+            : isbn
+                ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg`
+                : null;
+        await db.query(`
+                INSERT INTO books(title, author, isbn, status, coverurl)
+                VALUES($1, $2, $3, 'Want to Read', $4)
+                `,
+                [title, author, isbn, coverurl]
+            );
+            console.log("Received cover ID:", req.body.cover_i);
+            console.log("Received ISBN:", req.body.isbn);
+        res.redirect("/?message=added");
+    } catch (err) {
+        if (err.code === "23505") {
+            return res.redirect("/discover/?message=duplicate");
+        }
+        console.error(err);
+        res.status(500).send("Something went wrong while adding the book.");
+    }
+    
 });
 
 

@@ -16,6 +16,16 @@
 
     <%- include("partials/navbar.ejs") %>
 
+    <% if (message === "duplicate") { %>
+            <div class="alert error">
+                That book is already in your collection!
+            </div>
+        <% } else if (message === "added") { %>
+            <div class="alert success">
+                Book successfully added to your collection!
+            </div>
+        <% } %>
+
     <!-- HERO SECTION -->
     <section class="hero" id="home">
 

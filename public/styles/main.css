@@ -817,3 +817,22 @@ select {
 .add-collection-btn:active {
     transform: translateY(0);
 }
+.alert {
+    padding: 14px 18px;
+    margin: 20px 0;
+    border-radius: 8px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.alert.error {
+    background-color: #fce8e6;
+    color: #a12622;
+    border: 1px solid #f5c2c0;
+}
+
+.alert.success {
+    background-color: #e6f4ea;
+    color: #276738;
+    border: 1px solid #b7dfc1;
+}
