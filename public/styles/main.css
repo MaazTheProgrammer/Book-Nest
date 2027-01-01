@@ -1029,3 +1029,54 @@ select {
         font-size: 14px;
     }
 }
+
+.error-page {
+    min-height: 65vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    background: #fffdf8;
+    text-align: center;
+}
+
+.error-content {
+    max-width: 550px;
+}
+
+.error-icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.error-code {
+    color: #b58b55;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.error-content h1 {
+    color: #315c46;
+    font-size: 32px;
+    margin: 15px 0;
+}
+
+.error-content p {
+    color: #666;
+    line-height: 1.7;
+}
+
+.error-home-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 25px;
+    background: #315c46;
+    color: white;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.error-home-btn:hover {
+    background: #244633;
+}

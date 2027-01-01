@@ -6,6 +6,7 @@ import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import session from "express-session";
 import pgSession from "connect-pg-simple";
+import { csrfSync } from "csrf-sync";
 
 const app = express();
 const port = 3000;
@@ -49,13 +50,20 @@ app.use(session({
 
 app.use(passport.initialize());
 app.use(passport.session());
+app.use(express.urlencoded({ extended: true }));
+
+const { generateToken, csrfSynchronisedProtection } = csrfSync({
+    getTokenFromRequest: (req) => req.body?._csrf
+});
+
+app.use(csrfSynchronisedProtection);
 
 app.use((req, res, next) => {
     res.locals.currentUser = req.user;
+    res.locals.csrfToken = generateToken(req);
     next();
 });
 
-app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 
 function ensureAuthenticated(req, res, next) {
@@ -354,6 +362,14 @@ passport.deserializeUser(async (id, cb) =>{
     }
 });
 
+
+app.use((err, req, res, next) => {
+    if (err.code === "EBADCSRFTOKEN") {
+        return res.status(403).render("403.ejs");
+    }
+
+    next(err);
+});
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
