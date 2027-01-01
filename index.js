@@ -1,5 +1,5 @@
 import express from "express";
-import pg from "pg";
+import { Pool, Client } from "@neondatabase/serverless";
 import dotenv from "dotenv";
 import axios from "axios";
 import passport from "passport";
@@ -37,26 +37,21 @@ app.use(
 const PORT = process.env.PORT || 3000;
 dotenv.config();
 
-const db = new pg.Client({
-    connectionString: process.env.DATABASE_URL,
-    ssl: {
-        rejectUnauthorized: false
-    }
+const db = new Client({
+    connectionString: process.env.DATABASE_URL
 });
 
-db.connect();
+await db.connect();
 
 app.set("trust proxy", 1);
 
-const PgSession = pgSession(session);
 
-const sessionPool = new pg.Pool({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT,
+
+const sessionPool = new Pool({
+    connectionString: process.env.DATABASE_URL
 });
+
+const PgSession = pgSession(session);
 
 app.use(session({
     store: new PgSession({
