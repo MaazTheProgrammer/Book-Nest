@@ -34,7 +34,7 @@ app.use(
         }
     })
 );
-const port = 3000;
+const PORT = process.env.PORT || 3000;
 dotenv.config();
 
 const db = new pg.Client({
@@ -482,6 +482,6 @@ app.use((err, req, res, next) => {
     next(err);
 });
 
-app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
 });
