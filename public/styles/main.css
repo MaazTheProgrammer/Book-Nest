@@ -1080,3 +1080,17 @@ select {
 .error-home-btn:hover {
     background: #244633;
 }
+
+.validation-errors {
+    background: #fff0ed;
+    border: 1px solid #e8b8ad;
+    color: #a33d32;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.validation-errors p {
+    margin: 5px 0;
+    font-size: 14px;
+}

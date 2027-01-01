@@ -9,6 +9,7 @@ import pgSession from "connect-pg-simple";
 import { csrfSync } from "csrf-sync";
 import helmet, { contentSecurityPolicy } from "helmet";
 import { rateLimit } from "express-rate-limit";
+import {body, validationResult} from "express-validator";
 
 const app = express();
 const authLimiter = rateLimit({
@@ -131,6 +132,51 @@ function shuffleBooks(books) {
     return shuffled;
 }
 
+const validateBook = [
+    body("title")
+        .trim()
+        .notEmpty()
+        .withMessage("Book Title is required")
+        .isLength({ max:200 })
+        .withMessage("Book title must not exceed 200 characters."),
+
+    body("author")
+        .trim()
+        .notEmpty()
+        .withMessage("Author name is required.")
+        .isLength({ max: 150 })
+        .withMessage("Author name must not exceed 150 characters"),
+
+    body("rating")
+        .isInt({ min: 1, max: 5 })
+        .withMessage("Rating must be between 1 and 5"),
+
+    body("status")
+        .isIn(["Read", "Reading", "Want to Read"])
+        .withMessage("Please select a proper reading status"),
+
+    body("review")
+        .optional({ values: "falsy" })
+        .trim()
+        .isLength({ max: 2000 })
+        .withMessage("Review must not exceed 2000 characters.")
+];
+
+const editValidateBook = [
+    body("rating")
+        .isInt({ min: 1, max: 5 })
+        .withMessage("Rating must be between 1 and 5"),
+
+    body("status")
+        .isIn(["Read", "Reading", "Want to Read"])
+        .withMessage("Please select a proper reading status"),
+
+    body("review")
+        .optional({ values: "falsy" })
+        .trim()
+        .isLength({ max: 2000 })
+        .withMessage("Review must not exceed 2000 characters.")
+];
 
 app.get("/", ensureAuthenticated, async(req, res) => {
 
@@ -212,7 +258,27 @@ app.post("/logout", ensureAuthenticated, (req, res, next) => {
 
 
 
-app.post('/books', ensureAuthenticated, async (req, res) => {
+app.post('/books',
+    ensureAuthenticated, 
+    validateBook, 
+    async (req, res) => {
+
+    const errors = validationResult(req);
+
+    if(!errors.isEmpty()){
+        const userBooksList = await userBooks(req.user.id);
+        const {total, totalReads, avgRating} = await statistics(req.user.id);
+
+        return res.status(400).render("index.ejs", {
+            books: userBooksList,
+            total: total,
+            completed: totalReads,
+            avgRating: avgRating,
+            search: "",
+            errors: errors.array()
+        });
+    }
+
     try {
         const { title, author, isbn, rating, status, review, coverurl } = req.body;
         await db.query(`
@@ -232,7 +298,27 @@ app.post('/books', ensureAuthenticated, async (req, res) => {
     
 });
 
-app.post("/books/:id/edit", ensureAuthenticated, async (req, res) => {
+app.post("/books/:id/edit", 
+    ensureAuthenticated,
+    editValidateBook, 
+    async (req, res) => {
+
+    const errors = validationResult(req);
+
+    if(!errors.isEmpty()){
+        const userBooksList = await userBooks(req.user.id);
+        const {total, totalReads, avgRating} = await statistics(req.user.id);
+
+        return res.status(400).render("index.ejs", {
+            books: userBooksList,
+            total: total,
+            completed: totalReads,
+            avgRating: avgRating,
+            search: "",
+            errors: errors.array()
+        });
+    }
+
     try {
         const id = req.params.id;
         const {rating, status, review} = req.body;
