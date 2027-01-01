@@ -57,11 +57,17 @@ select {
     font-weight: 750;
     letter-spacing: -1.2px;
     white-space: nowrap;
+    display: flex;
+    align-items: center;
 }
 
 .logo span {
     color: #b58b55;
 }
+.navlogo{
+    height: 50px;
+}
+
 
 /* NAVIGATION LINKS */
 
@@ -155,6 +161,58 @@ select {
     .navbar-account {
         justify-content: center;
     }
+}
+
+#discover{
+    border: none;
+    border-radius: 22px;
+    padding: 10px 20px;
+    background: #b58b55;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+/* Google Login Button */
+
+.google-login-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+
+    padding: 14px 28px;
+    min-width: 250px;
+
+    background: #ffffff;
+    color: #333333;
+
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+
+    transition: all 0.2s ease;
+}
+
+.google-icon {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+}
+
+.google-login-btn:hover {
+    background: #f8faff;
+    border-color: #b8c5d6;
+    box-shadow: 0 3px 9px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
 }
 
 /* HERO SECTION */
