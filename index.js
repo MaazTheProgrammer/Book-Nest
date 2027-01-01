@@ -7,8 +7,32 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import session from "express-session";
 import pgSession from "connect-pg-simple";
 import { csrfSync } from "csrf-sync";
+import helmet, { contentSecurityPolicy } from "helmet";
+import { rateLimit } from "express-rate-limit";
 
 const app = express();
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    limit: 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: "Too many requests. Please try again later."
+});
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                imgSrc: [
+                    "'self'",
+                    "data:",
+                    "https://covers.openlibrary.org",
+                    "https://archive.org",
+                    "https://*.us.archive.org"
+                ]
+            }
+        }
+    })
+);
 const port = 3000;
 dotenv.config();
 
@@ -152,6 +176,7 @@ app.get("/login", (req, res) => {
 
 app.get(
     "/auth/google",
+    authLimiter,
     passport.authenticate("google", {
         scope: ["profile", "email"]
     })
