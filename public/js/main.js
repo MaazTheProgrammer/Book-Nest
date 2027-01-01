@@ -27,6 +27,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 
+
+// Mobile navbar toggle
+const menuToggle = document.querySelector(".navbar-menu-toggle");
+const navbar = document.querySelector(".navbar");
+
+if (menuToggle && navbar) {
+
+    menuToggle.addEventListener("click", () => {
+
+        const isOpen = navbar.classList.toggle("navbar-open");
+
+        menuToggle.setAttribute("aria-expanded", isOpen);
+
+    });
+
+    // Close menu after clicking a navigation link
+    const navLinks = document.querySelectorAll(".navbar-links a");
+
+    navLinks.forEach(link => {
+        link.addEventListener("click", () => {
+            navbar.classList.remove("navbar-open");
+            menuToggle.setAttribute("aria-expanded", "false");
+        });
+    });
+
+}
+
+
 function toggleEditForm(bookId) {
     const form = document.getElementById(`edit-form-${bookId}`);
 
