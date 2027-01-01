@@ -38,14 +38,15 @@ const PORT = process.env.PORT || 3000;
 dotenv.config();
 
 const db = new pg.Client({
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT,
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false
+    }
 });
 
 db.connect();
+
+app.set("trust proxy", 1);
 
 const PgSession = pgSession(session);
 
@@ -67,7 +68,7 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
-        secure: false,
+        secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         maxAge: 1000 * 60 * 60 * 24
     }
@@ -463,7 +464,7 @@ passport.deserializeUser(async (id, cb) =>{
         );
 
         if(result.rows.length === 0){
-            return cb(null, fasle);
+            return cb(null, false);
         }
 
         cb(null, result.rows[0]);
