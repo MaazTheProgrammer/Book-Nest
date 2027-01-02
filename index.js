@@ -1,5 +1,5 @@
 import express from "express";
-import { Pool, Client } from "@neondatabase/serverless";
+import { Pool } from "@neondatabase/serverless";
 import dotenv from "dotenv";
 import axios from "axios";
 import passport from "passport";
@@ -37,11 +37,13 @@ app.use(
 const PORT = process.env.PORT || 3000;
 dotenv.config();
 
-const db = new Client({
+const db = new Pool({
     connectionString: process.env.DATABASE_URL
 });
 
-await db.connect();
+db.on("error", (err) => {
+    console.error("Unexpected main database connection error ", err);
+});
 
 app.set("trust proxy", 1);
 
@@ -49,6 +51,10 @@ app.set("trust proxy", 1);
 
 const sessionPool = new Pool({
     connectionString: process.env.DATABASE_URL
+});
+
+sessionPool.on("error", (err) => {
+    console.error("Unexpected session database session error", err);
 });
 
 const PgSession = pgSession(session);
